@@ -1,0 +1,6 @@
+git:
+	make better documentation
+	make documentation on afu ui
+
+mod:
+	add custom pause page support

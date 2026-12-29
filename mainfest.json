@@ -1,0 +1,7 @@
+{
+  "name": "UIAPI",
+  "version_number": "1.0.0",
+  "description": "Library for creating custom menus.",
+  "website_url": "https://github.com/Azore144/UIAPI",
+  "dependencies": ["LavaGang-MelonLoader-0.7.3", "blankochan-AirframeAPI-1.0.0"]
+}
