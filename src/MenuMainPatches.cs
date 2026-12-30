@@ -99,18 +99,19 @@ namespace UIAPI
                 {
                     __instance.currentPage.ClearPopups();
                     __instance.previousPageID = customPageOut.PageID;
-                    __instance.currentPage = null;
                 }
                 return true;
             }
-
-            if(__instance.currentPage != null) 
+            Menu_Page.MainSkewOrientation prevSkew = default;
+            if (__instance.currentPage != null) 
             {
                 Menu_Page.PageID currentId = MenuRegistry.TryGetCustomPagebyPage(__instance.currentPage, out CustomPage custompage) ? custompage.PageID : __instance.currentPage.ID;
                 if (currentId == ID) return false;
+                prevSkew = __instance.currentPage.baseSkew;
                 __instance.currentPage.ClearPopups();
                 __instance.previousPageID = currentId;
             }
+
             if(!Setup.graphics.lessFlickeringLights && __instance.selector != null)
             {
                 ISelectable savesel = __instance.selector.GetSaveSelection();
@@ -143,6 +144,18 @@ namespace UIAPI
                     __instance.cursorSkewContainer.transform.SetAsLastSibling();
                 Menu_Page page = pageinstance.GetComponent<Menu_Page>();
                 MenuRegistry.BindMenu(page, customPage);
+                page.baseSkew = new Menu_Page.MainSkewOrientation()
+                {
+                    anchoredPosition = customPage.SkewOffset,
+                    skewData = new SkewContainer.SkewData()
+                    {
+                        scale = customPage.SkewScale,
+                        skew = customPage.SkewAngle,
+                        pinch = customPage.SkewPinch,
+                        rotation = customPage.SkewRotation
+                    }
+                };
+
                 Transform mainskewtransform = pageinstance.transform.Find("MainSkew");
                 if(mainskewtransform != null)
                 {
@@ -176,7 +189,7 @@ namespace UIAPI
             }
             if (!isFirstInit) customPage.Page.WakeUp();
 
-            __instance.transitionSkewFrom = customPage.Page.baseSkew;
+            __instance.transitionSkewFrom = prevSkew;
             __instance.transitionSkewTo = customPage.Page.baseSkew;
             __instance.skewTransition = 0f;
 

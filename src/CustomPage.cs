@@ -21,7 +21,7 @@ namespace UIAPI
         public Menu_Page Page { get; internal set; }
         public virtual int AsciiHeight => 50;
         public virtual ColorSchemes.BackgroundColors BkgColors => ColorSchemes.BackgroundColors.BlueAndGray;
-        public virtual Vector2 SkewScale => Vector2.zero;
+        public virtual Vector2 SkewScale => Vector2.one;
         public virtual Vector2 SkewRotation => Vector2.zero;
         public virtual Vector2 SkewAngle => Vector2.zero;
         public virtual Vector2 SkewPinch => Vector2.zero;
@@ -32,8 +32,8 @@ namespace UIAPI
         public virtual void OnDraw(float iPol) { }
         public virtual void OnDestroy() { }
         public virtual void OnMenuButtonPressed(MenuButton.MenuButtonID buttonID, int uuid) { }
-        public virtual bool MenuButtonWantsToBeActive(MenuButton button) => true;
-        public virtual bool MenuButtonPromptWantsToBeActive(MenuButtonPrompt prompt) => true;
+        public virtual bool MenuButtonWantsToBeActive(MenuButton button) => Page.mainAscii.rootNode.goalEnabled;
+        public virtual bool MenuButtonPromptWantsToBeActive(MenuButtonPrompt prompt) => Page.main.GamePadMode <= 0.5f;
         public virtual bool OnBumperNavigation(int bumperNav, FocusMode focusMode) => false;
         /// <summary>
         /// Creates an AsciiField_Panel with an empty AsciiField_Object as its root.
