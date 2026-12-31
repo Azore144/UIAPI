@@ -1,6 +1,7 @@
 ﻿using Il2CppCustomUIRendering_Access;
 using Il2CppInterop.Runtime;
 using Il2CppMenu;
+using Il2CppUI_AsciiFields;
 using Il2CppUI_Localization;
 using Il2CppUI_Utility;
 using MelonLoader;
@@ -9,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -273,6 +275,97 @@ namespace UIAPI
             label.enabled = true;
 
             return label;
+        }
+        /// <summary>
+        /// Creates an AsciiField_Panel with an empty AsciiField_Object as its root.
+        /// </summary>
+        /// <param name="name">GameObject name of the panel.</param>
+        /// <param name="cellSize">Size of the panel in ascii cells.</param>
+        /// <param name="anchoredPosition">The position of the panel, relative to the screen.</param>
+        /// <param name="cellScale">Scale of one ascii cell</param>
+        /// <param name="defaultActive">If true, the panel will be active by default.</param>
+        /// <param name="spawnSlide">Determines the starting point of the panel's activation animation</param>
+        /// <param name="spawnSlideExitSame">If true, the panel's diactivation animation will be the activation one but in reverse.</param>
+        /// <param name="customSkew">Skew parameters of the panel.</param>
+        /// <returns>An AsciiField_Panel.</returns>
+        public static AsciiField_Panel CreatePanel(
+            this Menu_Page page,
+            string name,
+            int2 cellSize,
+            Vector2 anchoredPosition,
+            float cellScale = 18f,
+            bool defaultActive = true,
+            Vector2? spawnSlide = null,
+            bool spawnSlideExitSame = false,
+            SkewContainer.SkewData? customSkew = null)
+        {
+            AsciiField_Panel panel = BuildPanel(page,
+                name, cellSize, anchoredPosition, cellScale,
+                defaultActive, spawnSlide, spawnSlideExitSame, customSkew);
+            var rootObj = new AsciiField_Object(null, int2.zero, cellSize);
+            panel.Init(rootObj);
+            return panel;
+        }
+        /// <summary>
+        /// Creates an AsciiField_Panel with a Window as its root.
+        /// </summary>
+        /// <param name="name">GameObject name of the panel.</param>
+        /// <param name="cellSize">Size of the panel in ascii cells.</param>
+        /// <param name="anchoredPosition">The position of the panel, relative to the screen.</param>
+        /// <param name="title">The title of the window.</param>
+        /// <param name="colors">The color scheme of the window.</param>
+        /// <param name="cellScale">Scale of one ascii cell</param>
+        /// <param name="defaultActive">If true, the panel will be active by default.</param>
+        /// <param name="spawnSlide">Determines the starting point of the panel's activation animation</param>
+        /// <param name="spawnSlideExitSame">If true, the panel's diactivation animation will be the activation one but in reverse.</param>
+        /// <param name="customSkew">Skew parameters of the panel.</param>
+        /// <returns></returns>
+        public static (AsciiField_Panel panel, Window window) CreateWindowPanel(
+            this Menu_Page page,
+            string name,
+            int2 cellSize,
+            Vector2 anchoredPosition,
+            string title,
+            ColorSchemes.WindowColors colors = ColorSchemes.WindowColors.Standard,
+            float cellScale = 18f,
+            bool defaultActive = true,
+            Vector2? spawnSlide = null,
+            bool spawnSlideExitSame = false,
+            SkewContainer.SkewData? customSkew = null)
+        {
+            AsciiField_Panel panel = BuildPanel(page,
+                name, cellSize, anchoredPosition, cellScale,
+                defaultActive, spawnSlide, spawnSlideExitSame, customSkew);
+            var window = new Window(null, int2.zero, cellSize, title, colors);
+            panel.Init(window);
+            return (panel, window);
+        }
+
+        public static AsciiField_Panel BuildPanel(
+            this Menu_Page page,
+            string name,
+            int2 cellSize,
+            Vector2 anchoredPosition,
+            float cellScale,
+            bool defaultActive,
+            Vector2? spawnSlide,
+            bool spawnSlideExitSame,
+            SkewContainer.SkewData? customSkew)
+        {
+            AsciiField_Panel panel = RuntimePopupPanel.Create(page, name, cellSize, cellScale);
+            panel.defaultActive = defaultActive;
+            panel.spawnSlide = spawnSlide ?? Vector2.zero;
+            panel.spawnSlideExitSame = spawnSlideExitSame;
+
+            if (panel.TryGetComponent<RectTransform>(out var rect))
+            {
+                rect.anchoredPosition = anchoredPosition;
+            }
+            if (customSkew.HasValue && panel.TryGetComponent<SkewContainer>(out var skew))
+            {
+                skew.SkewDataParams = customSkew.Value;
+            }
+            return panel;
         }
     }
 }
